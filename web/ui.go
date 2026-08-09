@@ -5,9 +5,9 @@ import (
 	"net/http"
 	"sync"
 
-	"app/internal/ollama"
-	"app/internal/rag"
-	"app/internal/store"
+	"chatterbox/internal/ollama"
+	"chatterbox/internal/rag"
+	"chatterbox/internal/store"
 )
 
 type Server struct {
@@ -16,13 +16,14 @@ type Server struct {
 	ollama   *ollama.Client
 	knowDir  string
 	dumpFile string
+	mapping  *store.Mapping
 }
 
-func New(idx *rag.Index, oc *ollama.Client, knowDir, dumpFile string) *Server {
+func New(idx *rag.Index, mapping *store.Mapping, oc *ollama.Client, knowDir, dumpFile string) *Server {
 	if idx == nil {
 		idx = rag.Empty()
 	}
-	return &Server{idx: idx, ollama: oc, knowDir: knowDir, dumpFile: dumpFile}
+	return &Server{idx: idx, mapping: mapping, ollama: oc, knowDir: knowDir, dumpFile: dumpFile}
 }
 
 func (s *Server) Handler() http.Handler {
@@ -53,6 +54,7 @@ func (s *Server) handleStatus(w http.ResponseWriter, r *http.Request) {
 		"dump":     s.dumpFile,
 		"knowledge": s.knowDir,
 		"hasDump":  store.Exists(s.dumpFile),
+		"sharedMemory": s.mapping != nil,
 	})
 }
 
@@ -91,14 +93,29 @@ func (s *Server) handleRebuild(w http.ResponseWriter, r *http.Request) {
 		http.Error(w, err.Error(), 500)
 		return
 	}
+	s.mu.Lock()
+	old := s.mapping
+	s.mapping = nil
+	if old != nil {
+		_ = old.Close()
+	}
 	if err := store.Save(s.dumpFile, idx); err != nil {
+		s.idx = idx
+		s.mu.Unlock()
 		http.Error(w, err.Error(), 500)
 		return
 	}
-	s.mu.Lock()
-	s.idx = idx
+	loaded, mapping, err := store.Open(s.dumpFile)
+	if err != nil {
+		s.idx = idx
+		s.mu.Unlock()
+		http.Error(w, err.Error(), 500)
+		return
+	}
+	s.idx = loaded
+	s.mapping = mapping
 	s.mu.Unlock()
-	writeJSON(w, map[string]any{"ok": true, "chunks": idx.Len()})
+	writeJSON(w, map[string]any{"ok": true, "chunks": loaded.Len(), "sharedMemory": true})
 }
 
 func writeJSON(w http.ResponseWriter, v any) {
