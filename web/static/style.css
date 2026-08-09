@@ -1,0 +1,15 @@
+*{box-sizing:border-box}body{margin:0;font-family:Segoe UI,sans-serif;background:#0f1419;color:#e7ecf1;min-height:100vh;display:flex;flex-direction:column}
+header{padding:1rem 1.25rem;border-bottom:1px solid #243041;background:#151b23}
+h1{margin:0 0 .75rem;font-size:1.25rem}
+.row{display:flex;gap:.75rem;flex-wrap:wrap;align-items:center}
+label{font-size:.85rem;opacity:.85}
+select,button,textarea{font:inherit}
+select,button{background:#1e2936;color:inherit;border:1px solid #334155;border-radius:8px;padding:.4rem .7rem}
+button{cursor:pointer}
+#status{font-size:.8rem;opacity:.7}
+main{flex:1;overflow:auto;padding:1rem 1.25rem;display:flex;flex-direction:column;gap:.75rem}
+.msg{max-width:48rem;padding:.75rem 1rem;border-radius:12px;line-height:1.45;white-space:pre-wrap}
+.msg.user{align-self:flex-end;background:#1d4ed8}
+.msg.bot{align-self:flex-start;background:#1e2936;border:1px solid #334155}
+form{display:flex;gap:.5rem;padding:1rem 1.25rem;border-top:1px solid #243041;background:#151b23}
+textarea{flex:1;resize:vertical;background:#0f1419;color:inherit;border:1px solid #334155;border-radius:10px;padding:.7rem}

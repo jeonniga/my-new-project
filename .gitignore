@@ -1,0 +1,16 @@
+# Binaries
+*.exe
+*.dll
+*.so
+*.dylib
+app
+app.exe
+
+# Test / coverage
+*.test
+*.out
+
+.env
+
+*.ragdump
+rag.shm
